@@ -15,8 +15,9 @@ namespace XFILE
  \brief While a thread has one of these, a call it makes to a server that doesn't answer waits for
  it, rather than fail after the timeout.
 
- For the library's jobs, which take a file or folder they can't find for gone. Only NFS with libnfs
- 6.0 and later goes by it, and only on a connection it has already made.
+ For the library's jobs, which take a file or folder they can't find for gone, and for other work
+ that would lose something if its database failed. NFS with libnfs 6.0 and later goes by it, on a
+ connection it has already made, and so does a MySQL connection that is opened while it is active.
  */
 class CWaitForServer
 {

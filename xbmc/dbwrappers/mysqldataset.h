@@ -9,6 +9,7 @@
 #pragma once
 
 #include "dataset.h"
+#include "filesystem/WaitForServer.h"
 
 #include <string>
 #include <string_view>
@@ -36,6 +37,10 @@ protected:
   //! connection was lost, the server rolled it back to end a deadlock, or a statement in it timed out
   //! waiting for a lock. Nothing more is written in it, and its commit fails.
   bool _transaction_lost{false};
+  //! Whether the connection gets through a network failure, however long a query then waits. It was
+  //! opened in a thread with a CWaitForServer, for work that would lose something if it failed. Any
+  //! other connection gives up early, as the user interface may wait for it in any thread.
+  const bool m_waitForServer{XFILE::CWaitForServer::IsActive()};
 
 public:
   /* default constructor */

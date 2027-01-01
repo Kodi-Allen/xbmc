@@ -14,6 +14,7 @@
 #include "URIUtils.h"
 #include "URL.h"
 #include "Util.h"
+#include "filesystem/WaitForServer.h"
 #include "guilib/GUIComponent.h"
 #include "guilib/GUIMessage.h"
 #include "guilib/GUIWindowManager.h"
@@ -33,6 +34,21 @@
 
 using namespace KODI;
 using namespace KODI::VIDEO;
+
+namespace
+{
+/*!
+ \brief Opens a database that gets through a network failure, so that what was watched isn't lost.
+
+ Only the database waits. The calls for the file fail as always when its server doesn't answer.
+ */
+template<typename Database>
+bool OpenAndWaitForServer(Database& database)
+{
+  const XFILE::CWaitForServer wait;
+  return database.Open();
+}
+} // namespace
 
 std::string CSaveFileState::ProgressTrackingFileOf(const CFileItem& item)
 {
@@ -93,7 +109,7 @@ void CSaveFileState::DoWork(CFileItem& item, CBookmark& bookmark, bool updatePla
       CLog::Log(LOGDEBUG, "{} - Saving file state for video item {}", __FUNCTION__, redactPath);
 
       CVideoDatabase videodatabase;
-      if (!videodatabase.Open())
+      if (!OpenAndWaitForServer(videodatabase))
       {
         CLog::Log(LOGWARNING, "{} - Unable to open video database. Can not save file state!",
                   __FUNCTION__);
@@ -319,7 +335,7 @@ void CSaveFileState::DoWork(CFileItem& item, CBookmark& bookmark, bool updatePla
       CLog::Log(LOGDEBUG, "{} - Saving file state for audio item {}", __FUNCTION__, redactPath);
 
       CMusicDatabase musicdatabase;
-      if (!musicdatabase.Open())
+      if (!OpenAndWaitForServer(musicdatabase))
       {
         CLog::LogF(LOGWARNING, "Unable to open music database. Can not save file state!");
       }

@@ -11,6 +11,7 @@
 #include "ServiceBroker.h"
 #include "TextureDatabase.h"
 #include "addons/AddonDatabase.h"
+#include "filesystem/WaitForServer.h"
 #include "games/database/GameDatabase.h"
 #include "music/MusicDatabase.h"
 #include "pvr/PVRDatabase.h"
@@ -46,6 +47,9 @@ bool CDatabaseManager::Initialize()
     return false;
 
   m_dbDetails.clear();
+
+  // A database that is only half created, copied or updated can't be used any more
+  const XFILE::CWaitForServer wait;
 
   const bool rc = InitializeInternal();
 
